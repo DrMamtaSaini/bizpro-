@@ -51,25 +51,25 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatsCard
             title="Today's Sales"
-            value={`₹${((stats?.todaySales || 0) / 100).toFixed(2)}`}
+            value={`Rs. ${((stats?.todaySales || 0) / 100).toFixed(2)}`}
             icon={<TrendingUp className="w-5 h-5" />}
             variant="success"
           />
           <StatsCard
             title="Today's Expenses"
-            value={`₹${((stats?.todayExpenses || 0) / 100).toFixed(2)}`}
+            value={`Rs. ${((stats?.todayExpenses || 0) / 100).toFixed(2)}`}
             icon={<TrendingDown className="w-5 h-5" />}
             variant="destructive"
           />
           <StatsCard
             title="Net Profit"
-            value={`₹${((stats?.todayProfit || 0) / 100).toFixed(2)}`}
+            value={`Rs. ${((stats?.todayProfit || 0) / 100).toFixed(2)}`}
             icon={<TrendingUp className="w-5 h-5" />}
             variant={(stats?.todayProfit || 0) >= 0 ? "default" : "destructive"}
           />
           <StatsCard
             title="Pending Payments"
-            value={`₹${((stats?.pendingPayments || 0) / 100).toFixed(2)}`}
+            value={`Rs. ${((stats?.pendingPayments || 0) / 100).toFixed(2)}`}
             icon={<Receipt className="w-5 h-5" />}
             variant="warning"
           />
@@ -151,15 +151,15 @@ function TransactionDialog({ type }: { type: "sale" | "expense" }) {
               name="amount"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Amount (₹)</FormLabel>
+                  <FormLabel>Amount (Rs.)</FormLabel>
                   <FormControl>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-bold">₹</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-bold text-sm">Rs.</span>
                       <Input 
                         type="number" 
                         step="0.01" 
                         placeholder="0.00" 
-                        className="pl-8 text-lg font-bold h-12" 
+                        className="pl-10 text-lg font-bold h-12" 
                         {...field} 
                       />
                     </div>

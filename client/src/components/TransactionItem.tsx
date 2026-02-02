@@ -21,7 +21,7 @@ export function TransactionItem({ transaction }: TransactionItemProps) {
         </div>
       </div>
       <span className={`font-mono font-bold ${isExpense ? "text-destructive" : "text-emerald-600"}`}>
-        {isExpense ? "-" : "+"}₹${(transaction.amount / 100).toFixed(2)}
+        {isExpense ? "-" : " "}Rs. {(transaction.amount / 100).toFixed(2)}
       </span>
     </div>
   );
