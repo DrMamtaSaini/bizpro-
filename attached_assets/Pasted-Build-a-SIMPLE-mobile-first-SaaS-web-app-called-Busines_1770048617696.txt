@@ -1,0 +1,115 @@
+Build a SIMPLE mobile-first SaaS web app called "Business Control".
+
+IMPORTANT RULES:
+- Keep it ultra simple for small shop owners
+- Do NOT add extra features
+- Do NOT build complex ERP/accounting
+- Only build the exact features listed
+- UI must be minimal and beginner friendly
+- Large buttons, big text, 1-tap actions
+- Must work perfectly on mobile screens
+
+Tech Stack:
+- Node.js + Express backend
+- SQLite or PostgreSQL database
+- Vanilla HTML/CSS/JS or React (simple)
+- JWT authentication
+- Generate PDFs for invoices
+- WhatsApp messaging ready via API placeholders
+- Clean folder structure
+
+========================
+CORE FEATURES (ONLY THESE)
+========================
+
+1. Authentication
+- Register
+- Login
+- Logout
+- Each user has separate data
+
+2. Dashboard (Main Screen)
+Show:
+- Today Sales
+- Today Expenses
+- Today Profit (auto)
+- Pending Payments total
+- Quick buttons:
+   [Add Sale] [Add Expense] [New Invoice]
+
+3. Daily Cash Tracker
+Inputs:
+- sales amount
+- expense amount
+- cash in hand
+
+System auto:
+- calculate profit
+- calculate expected cash
+- show mismatch alert
+Store daily records.
+
+4. Invoice + Payment Module
+User can:
+- create invoice
+   fields:
+     customer name
+     phone
+     item/service
+     amount
+     due date
+- auto generate invoice number
+- generate PDF invoice
+- mark paid/unpaid
+- show list of pending invoices
+- add "Send via WhatsApp" button (API placeholder)
+- add "Pay Now" link placeholder
+
+5. Daily Summary System
+Automatically calculate:
+- today profit
+- total pending
+- total invoices
+
+Create endpoint to send summary message (WhatsApp API placeholder)
+
+6. Basic Reports
+- daily history list
+- monthly total profit
+- pending payments list
+
+========================
+STRICT LIMITS
+========================
+DO NOT ADD:
+- inventory
+- GST complexity
+- CRM
+- attendance
+- multi-branch
+- analytics charts
+- AI features
+- anything extra
+
+Keep it VERY BASIC.
+
+========================
+UI REQUIREMENTS
+========================
+- mobile first
+- big buttons
+- minimal screens
+- max 3 taps for any task
+- clean modern design
+- no clutter
+
+========================
+OUTPUT REQUIRED
+========================
+- full project code
+- folder structure
+- database schema
+- setup instructions
+- sample seed data
+
+App must run immediately after "npm install && npm start".
