@@ -79,7 +79,9 @@ export const invoiceItemsRelations = relations(invoiceItems, ({ one }) => ({
 export const insertUserSchema = createInsertSchema(users).omit({ id: true });
 export const insertTransactionSchema = createInsertSchema(transactions).omit({ id: true, userId: true, date: true });
 export const insertDailyClosingSchema = createInsertSchema(dailyClosings).omit({ id: true, userId: true, createdAt: true });
-export const insertInvoiceSchema = createInsertSchema(invoices).omit({ id: true, userId: true, invoiceNumber: true, paidAmount: true, createdAt: true });
+export const insertInvoiceSchema = createInsertSchema(invoices, {
+  dueDate: z.coerce.date()
+}).omit({ id: true, userId: true, invoiceNumber: true, paidAmount: true, createdAt: true });
 export const insertInvoiceItemSchema = createInsertSchema(invoiceItems).omit({ id: true, invoiceId: true });
 
 // Combined schema for creating an invoice with items

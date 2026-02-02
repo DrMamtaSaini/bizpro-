@@ -88,15 +88,15 @@ function InvoiceCard({ invoice }: { invoice: any }) {
       body: invoice.items.map((item: any) => [
         item.description,
         item.quantity,
-        `$${(item.amount / 100).toFixed(2)}`,
-        `$${((item.amount * item.quantity) / 100).toFixed(2)}`
+        `₹${(item.amount / 100).toFixed(2)}`,
+        `₹${((item.amount * item.quantity) / 100).toFixed(2)}`
       ]),
     });
 
     // Total
     const finalY = (doc as any).lastAutoTable.finalY || 65;
     doc.setFontSize(12);
-    doc.text(`Total Amount: $${(invoice.totalAmount / 100).toFixed(2)}`, 130, finalY + 15);
+    doc.text(`Total Amount: ₹${(invoice.totalAmount / 100).toFixed(2)}`, 130, finalY + 15);
 
     doc.save(`invoice-${invoice.invoiceNumber}.pdf`);
   };
@@ -123,7 +123,7 @@ function InvoiceCard({ invoice }: { invoice: any }) {
         <div className="space-y-4">
           <div className="flex justify-between items-center text-sm">
             <span className="text-muted-foreground">Amount</span>
-            <span className="font-bold text-lg">${(invoice.totalAmount / 100).toFixed(2)}</span>
+            <span className="font-bold text-lg">₹${(invoice.totalAmount / 100).toFixed(2)}</span>
           </div>
           
           <div className="flex justify-between items-center text-sm">
@@ -297,7 +297,7 @@ function CreateInvoiceDialog() {
                       name={`items.${index}.amount`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className={index !== 0 ? "sr-only" : ""}>Price ($)</FormLabel>
+                          <FormLabel className={index !== 0 ? "sr-only" : ""}>Price (₹)</FormLabel>
                           <FormControl>
                             <Input type="number" min="0" step="0.01" {...field} />
                           </FormControl>
@@ -316,7 +316,7 @@ function CreateInvoiceDialog() {
 
             <div className="flex justify-between items-center pt-4 border-t">
               <span className="text-lg font-bold">Total:</span>
-              <span className="text-2xl font-bold text-primary">${calculatedTotal.toFixed(2)}</span>
+              <span className="text-2xl font-bold text-primary">₹${calculatedTotal.toFixed(2)}</span>
             </div>
 
             <Button type="submit" className="w-full h-12 text-lg font-bold" disabled={createInvoice.isPending}>
