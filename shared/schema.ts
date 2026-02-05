@@ -123,6 +123,8 @@ export const insertInvoiceSchema = createInsertSchema(invoices, {
   dueDate: z.coerce.date()
 }).omit({ id: true, userId: true, invoiceNumber: true, paidAmount: true, createdAt: true });
 export const insertInvoiceItemSchema = createInsertSchema(invoiceItems).omit({ id: true, invoiceId: true });
+export const insertInventoryItemSchema = createInsertSchema(inventoryItems).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
+export const insertStockMovementSchema = createInsertSchema(stockMovements).omit({ id: true, date: true });
 
 // Combined schema for creating an invoice with items
 export const createInvoiceSchema = insertInvoiceSchema.extend({
@@ -137,3 +139,7 @@ export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type Invoice = typeof invoices.$inferSelect;
 export type InvoiceItem = typeof invoiceItems.$inferSelect;
 export type DailyClosing = typeof dailyClosings.$inferSelect;
+export type InventoryItem = typeof inventoryItems.$inferSelect;
+export type StockMovement = typeof stockMovements.$inferSelect;
+export type InsertInventoryItem = z.infer<typeof insertInventoryItemSchema>;
+export type InsertStockMovement = z.infer<typeof insertStockMovementSchema>;
