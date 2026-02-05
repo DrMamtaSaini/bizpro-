@@ -88,33 +88,6 @@ export const stockMovementsRelations = relations(stockMovements, ({ one }) => ({
   }),
 }));
 
-export const insertInventoryItemSchema = createInsertSchema(inventoryItems).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
-export const insertStockMovementSchema = createInsertSchema(stockMovements).omit({ id: true, date: true });
-
-export type InventoryItem = typeof inventoryItems.$inferSelect;
-export type StockMovement = typeof stockMovements.$inferSelect;
-export const transactionsRelations = relations(transactions, ({ one }) => ({
-  user: one(users, {
-    fields: [transactions.userId],
-    references: [users.id],
-  }),
-}));
-
-export const invoicesRelations = relations(invoices, ({ one, many }) => ({
-  user: one(users, {
-    fields: [invoices.userId],
-    references: [users.id],
-  }),
-  items: many(invoiceItems),
-}));
-
-export const invoiceItemsRelations = relations(invoiceItems, ({ one }) => ({
-  invoice: one(invoices, {
-    fields: [invoiceItems.invoiceId],
-    references: [invoices.id],
-  }),
-}));
-
 // Schemas
 export const insertUserSchema = createInsertSchema(users).omit({ id: true });
 export const insertTransactionSchema = createInsertSchema(transactions).omit({ id: true, userId: true, date: true });
