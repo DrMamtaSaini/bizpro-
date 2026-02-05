@@ -1,0 +1,184 @@
+You are upgrading my existing SaaS app called "BizControl".
+
+Current app already has:
+- Dashboard (sales, expenses, profit cards)
+- Transactions (sales entries)
+- Invoices
+- Daily Closing
+- Authentication
+- Database already connected
+
+Tech stack:
+- React frontend
+- Node/Express backend
+- MongoDB (or existing DB)
+- Clean modern dashboard UI
+
+DO NOT rebuild the app.
+ONLY add a new module called "Inventory" and integrate it with current sales/invoices.
+
+-----------------------------------
+GOAL
+-----------------------------------
+Add a simple Inventory Management system for small shops.
+
+The system must:
+- Track stock automatically
+- Reduce stock when sales happen
+- Increase stock when purchases happen
+- Show low stock alerts
+- Be simple, not ERP-level complex
+
+Keep UI minimal and beginner-friendly.
+
+-----------------------------------
+STEP 1 — DATABASE DESIGN
+-----------------------------------
+
+Create new collection/table: inventory_items
+
+Fields:
+- _id
+- name (string)
+- sku (string, optional)
+- category (string)
+- costPrice (number)
+- sellingPrice (number)
+- quantity (number)
+- lowStockLimit (number)
+- createdAt
+- updatedAt
+
+Create new collection/table: stock_movements
+
+Fields:
+- itemId (ref inventory_items)
+- type ("SALE" | "PURCHASE" | "MANUAL")
+- quantityChange (+/- number)
+- note
+- date
+
+-----------------------------------
+STEP 2 — BACKEND APIs
+-----------------------------------
+
+Create REST APIs:
+
+Inventory:
+GET    /api/inventory
+POST   /api/inventory
+PUT    /api/inventory/:id
+DELETE /api/inventory/:id
+
+Stock:
+POST   /api/inventory/add-stock
+POST   /api/inventory/reduce-stock
+
+Low stock:
+GET    /api/inventory/low-stock
+
+Each sale/invoice must automatically call reduce-stock API.
+
+-----------------------------------
+STEP 3 — AUTO STOCK INTEGRATION
+-----------------------------------
+
+IMPORTANT:
+
+When:
+1) Sale is added
+2) Invoice is created
+
+Automatically:
+- find matching item
+- reduce quantity
+- create stock_movement record
+
+NO manual action required by user.
+
+-----------------------------------
+STEP 4 — FRONTEND UI
+-----------------------------------
+
+Add new sidebar menu:
+📦 Inventory
+
+Pages:
+
+1. Inventory List
+Table columns:
+- Item name
+- Qty
+- Cost
+- Price
+- Low limit
+- Status (green/red badge)
+- Edit/Delete
+
+Top buttons:
++ Add Item
++ Add Stock
+
+2. Add/Edit Item Modal
+Fields:
+- name
+- category
+- cost price
+- selling price
+- quantity
+- low stock limit
+
+3. Low Stock Widget (Dashboard)
+Add new dashboard card:
+"Low Stock Items: X"
+
+Click → open list
+
+-----------------------------------
+STEP 5 — ALERTS
+-----------------------------------
+
+If quantity <= lowStockLimit:
+- mark row red
+- show dashboard warning
+
+(Optional later: WhatsApp/SMS)
+
+-----------------------------------
+STEP 6 — DAILY CLOSING INTEGRATION
+-----------------------------------
+
+In Closing page add:
+
+Section:
+Today's Stock Summary:
+- Items sold today
+- Current remaining stock
+- Low stock list
+
+-----------------------------------
+STEP 7 — UX RULES
+-----------------------------------
+
+Very important:
+- keep simple
+- no complex ERP features
+- mobile friendly
+- fast
+- clean UI
+
+Target users: small shop owners, non-tech
+
+-----------------------------------
+STEP 8 — TEST DATA
+-----------------------------------
+
+Add sample items:
+- Milk
+- Bread
+- Soap
+- Rice
+
+-----------------------------------
+
+Implement all features step-by-step without breaking existing system.
