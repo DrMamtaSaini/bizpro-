@@ -1,0 +1,102 @@
+Step 1 — Database schema
+
+Paste this:
+
+Add inventory database models only.
+
+Do NOT change any existing files or features.
+
+Create a new model/table called inventory_items with fields:
+- name (string)
+- sku (string optional)
+- category (string)
+- costPrice (number)
+- sellingPrice (number)
+- quantity (number)
+- lowStockLimit (number)
+- createdAt
+- updatedAt
+
+Also create stock_movements table:
+- itemId (ref inventory_items)
+- type ("SALE" | "PURCHASE" | "MANUAL")
+- quantityChange (number)
+- note
+- date
+
+Only create models/schema files.
+Do not build UI or APIs yet.
+
+🟢 Step 2 — Backend APIs
+Using the existing backend structure, create inventory APIs only.
+
+Do NOT modify existing routes.
+
+Create:
+
+GET /api/inventory
+POST /api/inventory
+PUT /api/inventory/:id
+DELETE /api/inventory/:id
+POST /api/inventory/add-stock
+POST /api/inventory/reduce-stock
+GET /api/inventory/low-stock
+
+Each API should connect to the new inventory models.
+
+Return clean JSON responses.
+
+Do not create frontend yet.
+
+🟢 Step 3 — Frontend UI
+Add Inventory UI only.
+
+Do NOT change existing dashboard or sales pages.
+
+Add new sidebar menu item:
+"Inventory"
+
+Create page:
+InventoryList.jsx (or similar)
+
+Features:
+- table showing items
+- columns: name, quantity, cost, price, low limit, status
+- green/red badge for stock status
+- Add Item button
+- Edit/Delete actions
+
+Use same styling/theme as existing app.
+
+Do not connect APIs yet (mock data is fine).
+
+🟢 Step 4 — Auto stock deduction (most important)
+Now integrate inventory with existing sales and invoices.
+
+When:
+- a sale is created
+- an invoice is created
+
+Automatically:
+- find matching item
+- reduce stock quantity
+- call reduce-stock API
+- create stock movement record
+
+This must happen automatically without user action.
+
+Do not change UI.
+Only backend logic integration.
+
+🟢 Step 5 — Alerts + Dashboard
+Add low stock alerts.
+
+If quantity <= lowStockLimit:
+- show red badge in inventory table
+- add dashboard card "Low Stock Items Count"
+- clicking it opens low stock list
+
+Keep design simple.
+
+No external services yet.
+Only app notifications.

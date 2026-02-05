@@ -50,9 +50,49 @@ export const invoiceItems = pgTable("invoice_items", {
   description: text("description").notNull(),
   amount: integer("amount").notNull(),
   quantity: integer("quantity").default(1).notNull(),
+  inventoryItemId: integer("inventory_item_id"), // Optional: link to inventory
+});
+
+export const inventoryItems = pgTable("inventory_items", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  name: text("name").notNull(),
+  sku: text("sku"),
+  category: text("category").notNull(),
+  costPrice: integer("cost_price").notNull(),
+  sellingPrice: integer("selling_price").notNull(),
+  quantity: integer("quantity").notNull().default(0),
+  lowStockLimit: integer("low_stock_limit").notNull().default(5),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const stockMovements = pgTable("stock_movements", {
+  id: serial("id").primaryKey(),
+  itemId: integer("item_id").notNull(),
+  type: text("type").notNull(), // "SALE" | "PURCHASE" | "MANUAL"
+  quantityChange: integer("quantity_change").notNull(),
+  note: text("note"),
+  date: timestamp("date").defaultNow().notNull(),
 });
 
 // Relations
+export const inventoryItemsRelations = relations(inventoryItems, ({ many }) => ({
+  movements: many(stockMovements),
+}));
+
+export const stockMovementsRelations = relations(stockMovements, ({ one }) => ({
+  item: one(inventoryItems, {
+    fields: [stockMovements.itemId],
+    references: [inventoryItems.id],
+  }),
+}));
+
+export const insertInventoryItemSchema = createInsertSchema(inventoryItems).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
+export const insertStockMovementSchema = createInsertSchema(stockMovements).omit({ id: true, date: true });
+
+export type InventoryItem = typeof inventoryItems.$inferSelect;
+export type StockMovement = typeof stockMovements.$inferSelect;
 export const transactionsRelations = relations(transactions, ({ one }) => ({
   user: one(users, {
     fields: [transactions.userId],
