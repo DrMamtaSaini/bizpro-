@@ -189,5 +189,48 @@ export async function registerRoutes(
     res.json(stats);
   });
 
+  // Inventory APIs
+  app.get("/api/inventory", requireAuth, async (req, res) => {
+    const items = await storage.getInventory(req.user.id);
+    res.json(items);
+  });
+
+  app.post("/api/inventory", requireAuth, async (req, res) => {
+    try {
+      const item = await storage.createInventoryItem(req.user.id, req.body);
+      res.status(201).json(item);
+    } catch (err) {
+      res.status(400).json({ message: "Invalid input" });
+    }
+  });
+
+  app.put("/api/inventory/:id", requireAuth, async (req, res) => {
+    const updated = await storage.updateInventoryItem(parseInt(req.params.id), req.body);
+    if (!updated) return res.status(404).json({ message: "Item not found" });
+    res.json(updated);
+  });
+
+  app.delete("/api/inventory/:id", requireAuth, async (req, res) => {
+    await storage.deleteInventoryItem(parseInt(req.params.id));
+    res.status(204).end();
+  });
+
+  app.post("/api/inventory/add-stock", requireAuth, async (req, res) => {
+    const { itemId, quantity, note } = req.body;
+    await storage.updateStock(itemId, quantity, "PURCHASE", note);
+    res.status(200).json({ message: "Stock added" });
+  });
+
+  app.post("/api/inventory/reduce-stock", requireAuth, async (req, res) => {
+    const { itemId, quantity, note } = req.body;
+    await storage.updateStock(itemId, -quantity, "SALE", note);
+    res.status(200).json({ message: "Stock reduced" });
+  });
+
+  app.get("/api/inventory/low-stock", requireAuth, async (req, res) => {
+    const items = await storage.getLowStockItems(req.user.id);
+    res.json(items);
+  });
+
   return httpServer;
 }

@@ -42,6 +42,15 @@ export interface IStorage {
     pendingPayments: number;
   }>;
 
+  // Inventory
+  getInventory(userId: number): Promise<InventoryItem[]>;
+  getInventoryItem(id: number): Promise<InventoryItem | undefined>;
+  createInventoryItem(userId: number, item: any): Promise<InventoryItem>;
+  updateInventoryItem(id: number, item: any): Promise<InventoryItem | undefined>;
+  deleteInventoryItem(id: number): Promise<void>;
+  updateStock(itemId: number, quantityChange: number, type: string, note?: string): Promise<void>;
+  getLowStockItems(userId: number): Promise<InventoryItem[]>;
+
   sessionStore: session.Store;
 }
 
@@ -93,6 +102,17 @@ export class DatabaseStorage implements IStorage {
 
   async createTransaction(userId: number, transaction: InsertTransaction): Promise<Transaction> {
     const [txn] = await db.insert(transactions).values({ ...transaction, userId }).returning();
+    
+    // Auto-stock deduction if inventoryItemId is present in metadata/description or if we match by description
+    // For now, let's look for inventoryItemId in the request if we were to extend it.
+    // The requirement says "Automatically find matching item".
+    // We'll implement a simple name matching for now or expect ID if passed.
+    const items = await this.getInventory(userId);
+    const matchingItem = items.find(i => transaction.description.toLowerCase().includes(i.name.toLowerCase()));
+    if (matchingItem && transaction.type === 'sale') {
+      await this.updateStock(matchingItem.id, -1, 'SALE', `Auto-deduct from sale: ${transaction.description}`);
+    }
+
     return txn;
   }
 
@@ -136,6 +156,18 @@ export class DatabaseStorage implements IStorage {
         invoiceId: invoice.id,
       }).returning();
       createdItems.push(createdItem);
+
+      // Auto-stock deduction for invoice items
+      if (item.inventoryItemId) {
+        await this.updateStock(item.inventoryItemId, -item.quantity, 'SALE', `Invoice ${invoice.invoiceNumber}`);
+      } else {
+        // Fallback to name matching
+        const invItems = await this.getInventory(userId);
+        const matchingItem = invItems.find(i => item.description.toLowerCase().includes(i.name.toLowerCase()));
+        if (matchingItem) {
+          await this.updateStock(matchingItem.id, -item.quantity, 'SALE', `Invoice ${invoice.invoiceNumber} (Auto-match)`);
+        }
+      }
     }
 
     // If paid, also create a sales transaction automatically?
@@ -231,6 +263,55 @@ export class DatabaseStorage implements IStorage {
       todayProfit: todaySales - todayExpenses,
       pendingPayments,
     };
+  }
+
+  // Inventory Implementation
+  async getInventory(userId: number): Promise<InventoryItem[]> {
+    return await db.select().from(inventoryItems).where(eq(inventoryItems.userId, userId));
+  }
+
+  async getInventoryItem(id: number): Promise<InventoryItem | undefined> {
+    const [item] = await db.select().from(inventoryItems).where(eq(inventoryItems.id, id));
+    return item;
+  }
+
+  async createInventoryItem(userId: number, item: any): Promise<InventoryItem> {
+    const [newItem] = await db.insert(inventoryItems).values({ ...item, userId }).returning();
+    return newItem;
+  }
+
+  async updateInventoryItem(id: number, item: any): Promise<InventoryItem | undefined> {
+    const [updated] = await db.update(inventoryItems).set(item).where(eq(inventoryItems.id, id)).returning();
+    return updated;
+  }
+
+  async deleteInventoryItem(id: number): Promise<void> {
+    await db.delete(inventoryItems).where(eq(inventoryItems.id, id));
+  }
+
+  async updateStock(itemId: number, quantityChange: number, type: string, note?: string): Promise<void> {
+    const [item] = await db.select().from(inventoryItems).where(eq(inventoryItems.id, itemId));
+    if (!item) return;
+
+    await db.update(inventoryItems)
+      .set({ quantity: item.quantity + quantityChange })
+      .where(eq(inventoryItems.id, itemId));
+
+    await db.insert(stockMovements).values({
+      itemId,
+      type,
+      quantityChange,
+      note,
+    });
+  }
+
+  async getLowStockItems(userId: number): Promise<InventoryItem[]> {
+    return await db.select()
+      .from(inventoryItems)
+      .where(and(
+        eq(inventoryItems.userId, userId),
+        sql`${inventoryItems.quantity} <= ${inventoryItems.lowStockLimit}`
+      ));
   }
 }
 
