@@ -103,14 +103,21 @@ export class DatabaseStorage implements IStorage {
   async createTransaction(userId: number, transaction: InsertTransaction): Promise<Transaction> {
     const [txn] = await db.insert(transactions).values({ ...transaction, userId }).returning();
     
-    // Auto-stock deduction if inventoryItemId is present in metadata/description or if we match by description
-    // For now, let's look for inventoryItemId in the request if we were to extend it.
-    // The requirement says "Automatically find matching item".
-    // We'll implement a simple name matching for now or expect ID if passed.
-    const items = await this.getInventory(userId);
-    const matchingItem = items.find(i => transaction.description.toLowerCase().includes(i.name.toLowerCase()));
-    if (matchingItem && transaction.type === 'sale') {
-      await this.updateStock(matchingItem.id, -1, 'SALE', `Auto-deduct from sale: ${transaction.description}`);
+    // Automatically find matching item and reduce stock
+    if (transaction.type === 'sale') {
+      const items = await this.getInventory(userId);
+      const matchingItem = items.find(i => 
+        transaction.description.toLowerCase().includes(i.name.toLowerCase())
+      );
+      
+      if (matchingItem) {
+        await this.updateStock(
+          matchingItem.id, 
+          -1, 
+          'SALE', 
+          `Auto-deduct from sale: ${transaction.description}`
+        );
+      }
     }
 
     return txn;
@@ -157,16 +164,19 @@ export class DatabaseStorage implements IStorage {
       }).returning();
       createdItems.push(createdItem);
 
-      // Auto-stock deduction for invoice items
-      if (item.inventoryItemId) {
-        await this.updateStock(item.inventoryItemId, -item.quantity, 'SALE', `Invoice ${invoice.invoiceNumber}`);
-      } else {
-        // Fallback to name matching
-        const invItems = await this.getInventory(userId);
-        const matchingItem = invItems.find(i => item.description.toLowerCase().includes(i.name.toLowerCase()));
-        if (matchingItem) {
-          await this.updateStock(matchingItem.id, -item.quantity, 'SALE', `Invoice ${invoice.invoiceNumber} (Auto-match)`);
-        }
+      // Automatically find matching item and reduce stock for invoice items
+      const invItems = await this.getInventory(userId);
+      const matchingItem = invItems.find(i => 
+        item.description.toLowerCase().includes(i.name.toLowerCase())
+      );
+      
+      if (matchingItem) {
+        await this.updateStock(
+          matchingItem.id, 
+          -item.quantity, 
+          'SALE', 
+          `Auto-deduct from invoice: ${invoice.invoiceNumber}`
+        );
       }
     }
 
