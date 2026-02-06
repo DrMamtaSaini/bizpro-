@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Receipt, DollarSign, PieChart, LogOut, Menu } from "lucide-react";
+import { LayoutDashboard, Receipt, DollarSign, PieChart, LogOut, Menu, Package } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -17,6 +17,7 @@ export function Layout({ children }: LayoutProps) {
   const navItems = [
     { icon: LayoutDashboard, label: "Dashboard", href: "/" },
     { icon: DollarSign, label: "Transactions", href: "/transactions" },
+    { icon: Package, label: "Inventory", href: "/inventory" },
     { icon: Receipt, label: "Invoices", href: "/invoices" },
     { icon: PieChart, label: "Closing", href: "/closing" },
   ];

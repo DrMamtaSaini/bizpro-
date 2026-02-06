@@ -9,6 +9,7 @@ import Dashboard from "@/pages/dashboard";
 import TransactionsPage from "@/pages/transactions-page";
 import InvoicesPage from "@/pages/invoices-page";
 import DailyClosingPage from "@/pages/daily-closing-page";
+import InventoryPage from "@/pages/inventory-page";
 import { Layout } from "@/components/Layout";
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
@@ -47,6 +48,9 @@ function Router() {
       </Route>
       <Route path="/invoices">
         <ProtectedRoute component={InvoicesPage} />
+      </Route>
+      <Route path="/inventory">
+        <ProtectedRoute component={InventoryPage} />
       </Route>
       <Route path="/closing">
         <ProtectedRoute component={DailyClosingPage} />
