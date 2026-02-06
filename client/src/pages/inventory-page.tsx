@@ -147,7 +147,15 @@ export default function InventoryPage() {
                   <TableCell className="text-right font-mono">₹{(item.sellingPrice / 100).toFixed(2)}</TableCell>
                   <TableCell className="text-right text-muted-foreground">{item.lowStockLimit}</TableCell>
                   <TableCell>
-                    <Badge className={isLowStock ? "bg-destructive text-destructive-foreground" : "bg-success text-success-foreground"}>
+                    <Badge 
+                      variant="outline"
+                      className={cn(
+                        "font-bold px-3 py-1",
+                        isLowStock 
+                          ? "bg-destructive/10 text-destructive border-destructive/20" 
+                          : "bg-success/10 text-emerald-600 border-success/20"
+                      )}
+                    >
                       {isLowStock ? "LOW STOCK" : "IN STOCK"}
                     </Badge>
                   </TableCell>

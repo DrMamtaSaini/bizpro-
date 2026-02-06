@@ -2,7 +2,7 @@ import { useStats } from "@/hooks/use-stats";
 import { StatsCard } from "@/components/StatsCard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, TrendingUp, TrendingDown, Receipt, ArrowRight } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Receipt, ArrowRight, AlertTriangle, Package } from "lucide-react";
 import { useTransactions } from "@/hooks/use-transactions";
 import { TransactionItem } from "@/components/TransactionItem";
 import { useForm } from "react-hook-form";
@@ -12,7 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 
@@ -24,7 +24,11 @@ const formSchema = insertTransactionSchema.extend({
 export default function Dashboard() {
   const { data: stats, isLoading } = useStats();
   const { transactions } = useTransactions();
+  const [, setLocation] = useLocation();
   
+  // Mock low stock count for now
+  const lowStockCount = 2;
+
   // Only show first 5 transactions
   const recentTransactions = transactions?.slice(0, 5);
 
@@ -42,13 +46,13 @@ export default function Dashboard() {
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="h-32 bg-muted/20 animate-pulse rounded-2xl" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           <StatsCard
             title="Today's Sales"
             value={`Rs. ${((stats?.todaySales || 0) / 100).toFixed(2)}`}
@@ -73,6 +77,15 @@ export default function Dashboard() {
             icon={<Receipt className="w-5 h-5" />}
             variant="warning"
           />
+          <div onClick={() => setLocation("/inventory")} className="cursor-pointer">
+            <StatsCard
+              title="Low Stock Items"
+              value={lowStockCount.toString()}
+              icon={<AlertTriangle className="w-5 h-5" />}
+              variant={lowStockCount > 0 ? "destructive" : "default"}
+              className="hover:scale-105 transition-transform"
+            />
+          </div>
         </div>
       )}
 
