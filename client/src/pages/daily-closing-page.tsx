@@ -51,23 +51,23 @@ export default function DailyClosingPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-muted/30 p-4 rounded-xl">
                   <span className="text-sm text-muted-foreground block mb-1">Total Sales</span>
-                  <span className="text-xl font-bold text-emerald-600">Rs. {((stats?.todaySales || 0) / 100).toFixed(2)}</span>
+                  <span className="text-xl font-bold text-emerald-600">₹{((stats?.todaySales || 0) / 100).toFixed(2)}</span>
                 </div>
                 <div className="bg-muted/30 p-4 rounded-xl">
                   <span className="text-sm text-muted-foreground block mb-1">Total Expenses</span>
-                  <span className="text-xl font-bold text-red-600">Rs. {((stats?.todayExpenses || 0) / 100).toFixed(2)}</span>
+                  <span className="text-xl font-bold text-red-600">₹{((stats?.todayExpenses || 0) / 100).toFixed(2)}</span>
                 </div>
               </div>
 
               <div className="bg-primary/5 p-4 rounded-xl border border-primary/20">
                 <span className="text-sm font-semibold text-primary block mb-1">Expected Cash</span>
-                <span className="text-2xl font-bold text-primary">Rs. {expectedCash.toFixed(2)}</span>
+                <span className="text-2xl font-bold text-primary">₹{expectedCash.toFixed(2)}</span>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="cashInHand">Actual Cash in Hand</Label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-bold text-sm">Rs.</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-bold text-sm">₹</span>
                   <Input 
                     id="cashInHand"
                     type="number" 
@@ -117,12 +117,12 @@ export default function DailyClosingPage() {
                 <div key={closing.id} className="p-4 bg-card rounded-xl border border-border/50 flex justify-between items-center">
                   <div>
                     <p className="font-semibold">{format(new Date(closing.date), "MMM dd, yyyy")}</p>
-                    <p className="text-xs text-muted-foreground">Sales: Rs. {(closing.totalSales / 100).toFixed(2)}</p>
+                    <p className="text-xs text-muted-foreground">Sales: ₹{(closing.totalSales / 100).toFixed(2)}</p>
                   </div>
                   <div className="text-right">
-                    <span className="block font-bold">Rs. {(closing.cashInHand / 100).toFixed(2)}</span>
+                    <span className="block font-bold">₹{(closing.cashInHand / 100).toFixed(2)}</span>
                     <span className={`text-xs ${(closing.discrepancy || 0) === 0 ? "text-emerald-600" : "text-yellow-600"}`}>
-                      {(closing.discrepancy || 0) === 0 ? "Matched" : `Diff: Rs. ${((closing.discrepancy || 0) / 100).toFixed(2)}`}
+                      {(closing.discrepancy || 0) === 0 ? "Matched" : `Diff: ₹${((closing.discrepancy || 0) / 100).toFixed(2)}`}
                     </span>
                   </div>
                 </div>
