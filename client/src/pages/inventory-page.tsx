@@ -393,7 +393,3 @@ export default function InventoryPage() {
 function cn(...classes: any[]) {
   return classes.filter(Boolean).join(" ");
 }
-
-function cn(...classes: any[]) {
-  return classes.filter(Boolean).join(" ");
-}
