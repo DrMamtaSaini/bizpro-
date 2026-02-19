@@ -1,9 +1,10 @@
 import { db } from "./db";
 import {
   users, transactions, invoices, invoiceItems, dailyClosings,
+  inventoryItems, stockMovements,
   type User, type InsertUser, type Transaction, type InsertTransaction,
-  type Invoice, type InvoiceItem, type DailyClosing, type InsertDailyClosing,
-  type InsertTransaction as InsertTransactionType,
+  type Invoice, type InvoiceItem, type DailyClosing,
+  type InventoryItem, type StockMovement,
   createInvoiceSchema
 } from "@shared/schema";
 import { eq, and, sql, desc, gte, lte } from "drizzle-orm";
@@ -32,7 +33,7 @@ export interface IStorage {
 
   // Daily Closings
   getDailyClosings(userId: number): Promise<DailyClosing[]>;
-  createDailyClosing(userId: number, closing: InsertDailyClosing): Promise<DailyClosing>;
+  createDailyClosing(userId: number, closing: any): Promise<DailyClosing>;
 
   // Stats
   getStats(userId: number): Promise<{
@@ -212,7 +213,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(dailyClosings.date));
   }
 
-  async createDailyClosing(userId: number, closing: InsertDailyClosing): Promise<DailyClosing> {
+  async createDailyClosing(userId: number, closing: any): Promise<DailyClosing> {
     const [record] = await db.insert(dailyClosings).values({ ...closing, userId }).returning();
     return record;
   }
