@@ -8,7 +8,8 @@ import {
   Trash2, 
   AlertTriangle,
   Package,
-  ArrowUpDown
+  ArrowUpDown,
+  Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,23 +36,84 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-
-// Mock data
-const MOCK_INVENTORY = [
-  { id: 1, name: "Milk", quantity: 50, costPrice: 4000, sellingPrice: 5000, lowStockLimit: 10, category: "Dairy" },
-  { id: 2, name: "Bread", quantity: 5, costPrice: 2000, sellingPrice: 3000, lowStockLimit: 10, category: "Bakery" },
-  { id: 3, name: "Soap", quantity: 100, costPrice: 1500, sellingPrice: 2500, lowStockLimit: 20, category: "Personal Care" },
-  { id: 4, name: "Rice", quantity: 8, costPrice: 6000, sellingPrice: 8000, lowStockLimit: 15, category: "Grains" },
-];
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { InventoryItem, InsertInventoryItem, insertInventoryItemSchema } from "@shared/schema";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl,FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function InventoryPage() {
   const [search, setSearch] = useState("");
-  const [items] = useState(MOCK_INVENTORY);
+  const { toast } = useToast();
+  const [isAddOpen, setIsAddOpen] = useState(false);
+
+  const { data: items = [], isLoading } = useQuery<InventoryItem[]>({
+    queryKey: ["/api/inventory"],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: InsertInventoryItem) => {
+      const res = await apiRequest("POST", "/api/inventory", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
+      setIsAddOpen(false);
+      toast({
+        title: "Success",
+        description: "Item added to inventory",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/inventory/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
+      toast({
+        title: "Success",
+        description: "Item deleted",
+      });
+    },
+  });
+
+  const form = useForm<InsertInventoryItem>({
+    resolver: zodResolver(insertInventoryItemSchema),
+    defaultValues: {
+      name: "",
+      sku: "",
+      category: "General",
+      costPrice: 0,
+      sellingPrice: 0,
+      quantity: 0,
+      lowStockLimit: 5,
+    },
+  });
 
   const filteredItems = items.filter(item => 
     item.name.toLowerCase().includes(search.toLowerCase()) ||
     item.category.toLowerCase().includes(search.toLowerCase())
   );
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -61,19 +123,165 @@ export default function InventoryPage() {
           <p className="text-muted-foreground">Manage your shop's stock levels.</p>
         </div>
         <div className="flex gap-3 w-full sm:w-auto">
-          <Button className="flex-1 sm:flex-none big-button bg-primary">
-            <Plus className="mr-2 h-5 w-5" /> Add Item
-          </Button>
-          <Button variant="outline" className="flex-1 sm:flex-none big-button border-primary text-primary hover:bg-primary/10">
-            <Package className="mr-2 h-5 w-5" /> Add Stock
-          </Button>
+          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+            <DialogTrigger asChild>
+              <Button className="flex-1 sm:flex-none h-16 text-lg bg-primary">
+                <Plus className="mr-2 h-6 w-6" /> Add Item
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px] rounded-2xl">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-bold">Add New Item</DialogTitle>
+              </DialogHeader>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit((data) => createMutation.mutate(data))} className="space-y-4 pt-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Item Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. Milk, Bread" className="h-12 text-lg" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="category"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Category</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger className="h-12 text-lg">
+                                <SelectValue placeholder="Select category" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="General">General</SelectItem>
+                              <SelectItem value="Dairy">Dairy</SelectItem>
+                              <SelectItem value="Bakery">Bakery</SelectItem>
+                              <SelectItem value="Grains">Grains</SelectItem>
+                              <SelectItem value="Personal Care">Personal Care</SelectItem>
+                              <SelectItem value="Snacks">Snacks</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="sku"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>SKU (Optional)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Code" className="h-12 text-lg" {...field} value={field.value || ""} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="costPrice"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Cost Price (₹)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              className="h-12 text-lg" 
+                              {...field} 
+                              onChange={e => field.onChange(parseInt(e.target.value) || 0)} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="sellingPrice"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Selling Price (₹)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              className="h-12 text-lg" 
+                              {...field} 
+                              onChange={e => field.onChange(parseInt(e.target.value) || 0)} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="quantity"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Current Quantity</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              className="h-12 text-lg" 
+                              {...field} 
+                              onChange={e => field.onChange(parseInt(e.target.value) || 0)} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="lowStockLimit"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Low Stock Limit</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              className="h-12 text-lg" 
+                              {...field} 
+                              onChange={e => field.onChange(parseInt(e.target.value) || 0)} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <Button 
+                    type="submit" 
+                    className="w-full h-16 text-xl font-bold mt-4 bg-primary"
+                    disabled={createMutation.isPending}
+                  >
+                    {createMutation.isPending ? "Adding..." : "Save Item"}
+                  </Button>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="bg-card border-border/50">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Items</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total Items</CardTitle>
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -82,7 +290,7 @@ export default function InventoryPage() {
         </Card>
         <Card className="bg-card border-border/50">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Low Stock Items</CardTitle>
+            <CardTitle className="text-sm font-medium text-destructive/80">Low Stock Items</CardTitle>
             <AlertTriangle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
@@ -93,12 +301,12 @@ export default function InventoryPage() {
         </Card>
         <Card className="bg-card border-border/50">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Inventory Value</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Inventory Value</CardTitle>
             <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              ₹{(items.reduce((acc, i) => acc + (i.quantity * i.costPrice), 0) / 100).toFixed(2)}
+            <div className="text-2xl font-bold text-primary">
+              ₹{(items.reduce((acc, i) => acc + (i.quantity * i.costPrice), 0) / 1).toLocaleString()}
             </div>
           </CardContent>
         </Card>
@@ -122,9 +330,7 @@ export default function InventoryPage() {
             <TableRow>
               <TableHead className="font-bold">Item Name</TableHead>
               <TableHead className="font-bold text-right">Qty</TableHead>
-              <TableHead className="font-bold text-right">Cost</TableHead>
               <TableHead className="font-bold text-right">Price</TableHead>
-              <TableHead className="font-bold text-right">Low Limit</TableHead>
               <TableHead className="font-bold">Status</TableHead>
               <TableHead className="w-[80px]"></TableHead>
             </TableRow>
@@ -135,7 +341,7 @@ export default function InventoryPage() {
               return (
                 <TableRow key={item.id} className={isLowStock ? "bg-destructive/5" : ""}>
                   <TableCell>
-                    <div className="font-medium text-lg">{item.name}</div>
+                    <div className="font-bold text-lg">{item.name}</div>
                     <div className="text-xs text-muted-foreground">{item.category}</div>
                   </TableCell>
                   <TableCell className="text-right">
@@ -143,9 +349,7 @@ export default function InventoryPage() {
                       {item.quantity}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right font-mono">₹{(item.costPrice / 100).toFixed(2)}</TableCell>
-                  <TableCell className="text-right font-mono">₹{(item.sellingPrice / 100).toFixed(2)}</TableCell>
-                  <TableCell className="text-right text-muted-foreground">{item.lowStockLimit}</TableCell>
+                  <TableCell className="text-right font-mono font-bold text-primary">₹{item.sellingPrice}</TableCell>
                   <TableCell>
                     <Badge 
                       variant="outline"
@@ -153,7 +357,7 @@ export default function InventoryPage() {
                         "font-bold px-3 py-1",
                         isLowStock 
                           ? "bg-destructive/10 text-destructive border-destructive/20" 
-                          : "bg-success/10 text-emerald-600 border-success/20"
+                          : "bg-emerald-50 text-emerald-600 border-emerald-200"
                       )}
                     >
                       {isLowStock ? "LOW STOCK" : "IN STOCK"}
@@ -167,10 +371,10 @@ export default function InventoryPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-40 rounded-xl">
-                        <DropdownMenuItem className="gap-2 p-3 cursor-pointer">
-                          <Edit2 className="h-4 w-4" /> Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2 p-3 text-destructive cursor-pointer focus:text-destructive">
+                        <DropdownMenuItem 
+                          className="gap-2 p-3 text-destructive cursor-pointer focus:text-destructive"
+                          onClick={() => deleteMutation.mutate(item.id)}
+                        >
                           <Trash2 className="h-4 w-4" /> Delete
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -184,6 +388,10 @@ export default function InventoryPage() {
       </div>
     </div>
   );
+}
+
+function cn(...classes: any[]) {
+  return classes.filter(Boolean).join(" ");
 }
 
 function cn(...classes: any[]) {
